@@ -1,17 +1,18 @@
-# Captures d'écran à produire
+# Captures d'écran (preuves d'exécution)
 
-Avant CHAQUE capture, lancer `bash src/whoami.sh` dans le terminal pour que
-l'identifiant Onyxia, le namespace et la date/heure soient visibles à l'écran.
+Avant chaque capture, `bash src/whoami.sh` affiche le namespace Onyxia (`user-l-khlif-ece`),
+le pod et la date/heure. Les heures du terminal sont en UTC (heure de Paris = UTC + 1).
 
-| Fichier | Ce qu'on doit voir |
+| Fichier | Ce qu'elle prouve |
 |---|---|
-| `01_onyxia_services.jpg` | La page « Mes services » d'Onyxia (identifiant visible en haut) |
-| `02_ingest_trace.jpg` | Sortie de `bash src/01_ingest.sh` (taille, colonnes, `mc ls`) |
-| `03_s3_raw.jpg` | `mc ls --recursive s3/$BUCKET/bigdata_project/raw/` ou l'explorateur de fichiers Onyxia |
-| `04a/04b/04c_pipeline_trace.jpg` | Sortie de `02_pipeline_duckdb.py` (rapport qualité + top 10 + JSON du run) |
-| `05_s3_processed.png` | `mc ls --recursive s3/$BUCKET/bigdata_project/processed/` |
-| `06_verification.png` | Sortie de `03_verify_pandas.py` avec « RÉSULTAT DE LA VÉRIFICATION : OK » |
-| `07_verification_manuelle.jpg` | Le calcul à la main de la pire liaison (tableur) |
-| `08_benchmark_trace.jpg` | Sortie de `04_benchmark.py` (DuckDB, pandas, Spark, x1 et x100) |
-| `09_spark_ui.jpg` | (option) Interface Spark UI pendant le benchmark |
-| `10_k8s_job.jpg` | (option) `kubectl get jobs,pods` + `kubectl logs job/tgv-pipeline` |
+| `01_onyxia_services.jpg` | Le service VSCode-pyspark tourne dans le namespace `user-l-khlif-ece` |
+| `02a_ingest_trace.jpg`, `02b_ingest_trace.jpg` | Trace de `01_ingest.sh` : téléchargement, contrôles (taille, 26 colonnes), envoi sur S3 |
+| `03_s3_raw.jpg` | Contenu du bucket : données brutes dans `bigdata_project/raw/` |
+| `04a_pipeline_trace.jpg`, `04b_…`, `04c_…` | Trace de `02_pipeline_duckdb.py` : contrôles qualité, top 10, tendance, journal d'exécution |
+| `05_s3_processed.png` | Contenu du bucket : données traitées dans `bigdata_project/processed/gold/` |
+| `06_verification.png` | Trace de `03_verify_pandas.py` : même régularité que le pipeline, « OK » |
+| `07_verification_manuelle.jpg` | Même calcul refait à la main dans un tableur (0,669711) |
+| `08_benchmark_trace.png` | Trace de `04_benchmark.py` : DuckDB / pandas / Spark, x1 et x100 |
+
+Non réalisé : le Job Kubernetes (`k8s/job-pipeline.yaml`) n'a pas été lancé, le quota mémoire
+du namespace (4 Go) étant déjà utilisé par le service VSCode.
