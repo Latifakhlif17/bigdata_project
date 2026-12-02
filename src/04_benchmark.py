@@ -120,6 +120,11 @@ def main(raw):
     for label, path in sizes.items():
         mb = os.path.getsize(path) / 1e6
         for name, fn in engines.items():
+            if name == "spark" and label == "x100" and os.environ.get("BENCH_SPARK_X100") != "1":
+                print(f"spark   x100  : non mesuré (dépasse le quota de 4 Go ; BENCH_SPARK_X100=1 pour forcer)")
+                rows.append({"moteur": name, "volume": label, "taille_mo": round(mb, 1),
+                             "temps_median_s": "", "runs": 0})
+                continue
             sec = timeit(fn, str(path))
             rows.append({"moteur": name, "volume": label, "taille_mo": round(mb, 1),
                          "temps_median_s": round(sec, 3), "runs": RUNS})
