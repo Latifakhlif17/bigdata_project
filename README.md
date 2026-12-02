@@ -2,7 +2,7 @@
 
 
 ## 👥 Auteurs
-**KHLIF Latifa** — **HAMLILI Israa** 
+KHLIF Latifa — HAMLILI Israa (APP, groupe 02)
 <br>Comptes GitHub : Latifa = `Latifakhlif17` et `latifa-ECE` ; Israa = `IsraaHam007`.
 
 ## 🧰 Prérequis
