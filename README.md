@@ -3,6 +3,8 @@
 ## Auteurs
 KHLIF Latifa — HAMLILI Israa (APP, groupe 02)
 
+Comptes GitHub : Latifa = `Latifakhlif17` et `latifa-ECE` (compte de l'école, utilisé automatiquement par Onyxia) ; Israa = `IsraaHam007`.
+
 ## Prérequis
 - Compte Onyxia (instance de l'école) et service **vscode-pyspark** : Python, Spark, identifiants S3 injectés dans les variables `AWS_*`.
 - Dépendances : `pip install -r requirements.txt` (duckdb, pandas, matplotlib, awscli). Accès réseau à data.gouv.fr et GitHub.
