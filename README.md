@@ -1,12 +1,12 @@
 # Ponctualité des liaisons TGV — pipeline Big Data sur Onyxia
 
-**Auteurs :** NOM1 Prénom1 — NOM2 Prénom2 (Groupe GrXX)
+## Auteurs
+KHLIF Latifa — HAMLILI Israa (APP, groupe 02)
 
 ## Prérequis
-- Compte Onyxia (instance ECE / Adaltas) ; service **VSCode-pyspark** (Python, Spark, identifiants S3 injectés en variables `AWS_*`).
-- Client S3 : AWS CLI (`pip install awscli`), le client `mc` n'étant plus distribué par MinIO.
-- `pip install -r requirements.txt` (duckdb, pandas, matplotlib ; pyspark fourni par le service).
-- Optionnel : rôle Kubernetes « admin » sur le service pour lancer le Job (`k8s/`).
+- Compte Onyxia (instance de l'école) et service **vscode-pyspark** : Python, Spark, identifiants S3 injectés dans les variables `AWS_*`.
+- Dépendances : `pip install -r requirements.txt` (duckdb, pandas, matplotlib, awscli). Accès réseau à data.gouv.fr et GitHub.
+- La clé S3 d'un service expire en un jour environ : lancer un service neuf à chaque séance.
 
 ## Jeu de données
 | | |
@@ -14,39 +14,35 @@
 | Nom | Régularité mensuelle TGV par liaisons (AQST) — SNCF Voyageurs |
 | URL | https://www.data.gouv.fr/datasets/regularite-mensuelle-tgv-par-liaisons (CSV : https://www.data.gouv.fr/api/1/datasets/r/91fe399d-cafa-4e72-8ba3-56d8717fdad4) |
 | Licence | ODbL (Open Database License) |
-| Date de téléchargement | AAAA-MM-JJ (voir `raw/.../_metadata.json` sur S3) |
-| Taille | ~2,6 Mo, CSV `;`, 26 colonnes, ~XX XXX lignes (une ligne = une liaison × un mois) |
+| Téléchargement | 26/11/2026 (date, taille et sha256 dans `raw/sncf_regularite_tgv/_metadata.json`) |
+| Taille | 2 909 439 octets (2,9 Mo), 12 907 enregistrements, 26 colonnes |
 
 ## Problématique
 Quelles liaisons TGV sont les moins ponctuelles à l'arrivée depuis 2018 ?
-La ponctualité s'est-elle dégradée d'une année sur l'autre ?
+La ponctualité se dégrade-t-elle d'une année sur l'autre ?
 Quelle cause de retard domine sur les liaisons les plus touchées ?
 
-## Chemins S3 (bucket personnel `user-<identifiant>`, stockage SeaweedFS)
-- Brut : `s3://<BUCKET>/bigdata_project/raw/sncf_regularite_tgv/` (CSV + `_metadata.json` avec sha256)
-- Traité : `s3://<BUCKET>/bigdata_project/processed/`
-  - `silver/regularite_tgv_clean.parquet` — données nettoyées
-  - `gold/gold_liaisons.{parquet,csv}` — **dataset final** (classement des liaisons)
-  - `gold/gold_liaison_annee.*`, `gold/gold_annuel.*` — évolution annuelle
-  - `quality/rapport_qualite.csv` — problèmes de qualité et nombre de lignes touchées
-  - `benchmark/benchmark.csv` — mesures DuckDB / pandas / Spark ; `_runs/` — journaux d'exécution
+## Chemins S3 (bucket `user-l-khlif-ece`)
+- Brut (bronze) : `s3://user-l-khlif-ece/bigdata_project/raw/sncf_regularite_tgv/`
+- Traité : `s3://user-l-khlif-ece/bigdata_project/processed/` → `silver/`, `gold/` (dataset final `gold_liaisons`), `quality/`, `benchmark/`, `figures/`, `_runs/` (journaux d'exécution)
 
 ## Reproduction
+Dans le terminal d'un service vscode-pyspark neuf :
 ```bash
-git clone <URL_DU_DEPOT> && cd bigdata_project
+git clone https://github.com/Latifakhlif17/bigdata_project.git && cd bigdata_project
 pip install -r requirements.txt
-export BUCKET=user-<identifiant_onyxia>   # ex. user-l-khlif-ece
-bash src/run_all.sh            # tout : ingestion -> pipeline -> vérification -> benchmark -> figures
+aws configure set default.s3.addressing_style path
+export BUCKET=user-<identifiant_onyxia>    # ici : user-l-khlif-ece
+bash src/run_all.sh                        # ingestion → pipeline → vérification → benchmark → figures
 ```
-Étapes séparées (chacune relançable, les sorties sont écrasées, donc idempotentes) :
-```bash
-source src/config.sh
-bash src/01_ingest.sh                                   # télécharge, contrôle taille/colonnes, dépose sur S3
-python src/02_pipeline_duckdb.py --bucket $BUCKET       # brut S3 -> silver/gold S3
-python src/03_verify_pandas.py data/raw/regularite_mensuelle_tgv_liaisons.csv data/gold/gold_liaisons.csv
-python src/04_benchmark.py data/raw/regularite_mensuelle_tgv_liaisons.csv
-python src/05_figures.py data/gold
-```
-Reprise après erreur : relancer `run_all.sh` (le brut déjà présent sur S3 est réutilisé ; `FORCE_DOWNLOAD=1` pour re-télécharger).
-Variante Kubernetes : voir l'en-tête de `k8s/job-pipeline.yaml` puis `kubectl apply -f k8s/job-pipeline.yaml`.
-Les preuves (captures numérotées) sont dans `evidence/`.
+Étapes séparées (chacune relançable ; les sorties sont écrasées, donc idempotentes) :
+
+| Étape | Commande |
+|---|---|
+| 1. Ingestion vers S3 | `bash src/01_ingest.sh` |
+| 2. Pipeline bronze → silver → gold | `python src/02_pipeline_duckdb.py --bucket $BUCKET` |
+| 3. Vérification indépendante | `aws s3 cp --recursive s3://$BUCKET/bigdata_project/processed/gold/ data/gold/` puis `python src/03_verify_pandas.py data/raw/regularite_mensuelle_tgv_liaisons.csv data/gold/gold_liaisons.csv` |
+| 4. Benchmark | `python src/04_benchmark.py data/raw/regularite_mensuelle_tgv_liaisons.csv` |
+| 5. Figures | `python src/05_figures.py data/gold` |
+
+**Reprise après erreur :** relancer l'étape qui a échoué. `run_all.sh` réutilise le brut déjà présent sur S3 (`FORCE_DOWNLOAD=1` pour le re-télécharger). Erreur `InvalidAccessKeyId` : clé expirée, lancer un nouveau service et reprendre au `git clone`. Spark ×100 dépasse le quota de 4 Go et n'est lancé qu'avec `BENCH_SPARK_X100=1`. Le Job `k8s/job-pipeline.yaml` est fourni mais n'a pas été exécuté (quota mémoire). Preuves d'exécution : dossier `evidence/`.
