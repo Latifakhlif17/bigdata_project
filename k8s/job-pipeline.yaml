@@ -1,0 +1,43 @@
+# Exécute le pipeline DuckDB comme un Job Kubernetes dans ton namespace Onyxia.
+# Prérequis (depuis un terminal VSCode Onyxia lancé avec le rôle Kubernetes « admin ») :
+#   kubectl create secret generic s3-onyxia \
+#     --from-literal=AWS_ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID" \
+#     --from-literal=AWS_SECRET_ACCESS_KEY="$AWS_SECRET_ACCESS_KEY" \
+#     --from-literal=AWS_SESSION_TOKEN="$AWS_SESSION_TOKEN" \
+#     --from-literal=AWS_S3_ENDPOINT="$AWS_S3_ENDPOINT" \
+#     --from-literal=AWS_DEFAULT_REGION="$AWS_DEFAULT_REGION" \
+#     --dry-run=client -o yaml | kubectl apply -f -
+# Puis :
+#   kubectl apply -f k8s/job-pipeline.yaml
+#   kubectl logs -f job/tgv-pipeline
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tgv-pipeline
+  labels:
+    app: bigdata-project
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: pipeline
+          image: python:3.12-slim
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              apt-get update -qq && apt-get install -y -qq git >/dev/null
+              git clone --depth 1 https://github.com/Latifakhlif17/bigdata_project.git /app
+              cd /app
+              pip install -q duckdb
+              echo "Namespace: $(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace) | Date: $(date)"
+              python src/02_pipeline_duckdb.py --bucket user-l-khlif-ece
+          envFrom:
+            - secretRef:
+                name: s3-onyxia
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits:   { cpu: "500m", memory: "1Gi" }
