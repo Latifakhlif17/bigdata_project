@@ -4,7 +4,7 @@
 
 
 ## 👥 Auteurs
-**KHLIF Latifa** — **HAMLILI Israa** · APP, groupe 02
+**KHLIF Latifa** — **HAMLILI Israa** 
 <br>Comptes GitHub : Latifa = `Latifakhlif17` et `latifa-ECE` (compte de l'école, utilisé automatiquement par Onyxia) ; Israa = `IsraaHam007`.
 
 ## 🧰 Prérequis
