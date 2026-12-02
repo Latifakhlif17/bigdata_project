@@ -1,11 +1,13 @@
 # 🚄 Ponctualité des liaisons TGV — pipeline Big Data sur Onyxia
 
-![Onyxia](https://img.shields.io/badge/Onyxia-S3%20%2B%20Kubernetes-orange) ![DuckDB](https://img.shields.io/badge/DuckDB-2.0-yellow) ![Python](https://img.shields.io/badge/Python-3-blue) ![Données](https://img.shields.io/badge/données-SNCF%20%C2%B7%20ODbL-green)
-
 
 ## 👥 Auteurs
 **KHLIF Latifa** — **HAMLILI Israa** 
 <br>Comptes GitHub : Latifa = `Latifakhlif17` et `latifa-ECE` ; Israa = `IsraaHam007`.
+
+## 🧰 Prérequis
+- Compte Onyxia + service vscode-pyspark (identifiants S3 fournis automatiquement).
+- pip install -r requirements.txt
 
 ## 📊 Jeu de données
 | | |
@@ -48,4 +50,6 @@ bash src/run_all.sh                        # ingestion → pipeline → vérific
 | 4. Benchmark | `python src/04_benchmark.py data/raw/regularite_mensuelle_tgv_liaisons.csv` |
 | 5. Figures | `python src/05_figures.py data/gold` |
 
-**🔁 Reprise après erreur :** relancer l'étape qui a échoué. `run_all.sh` réutilise le brut déjà présent sur S3 (`FORCE_DOWNLOAD=1` pour le re-télécharger). Erreur `InvalidAccessKeyId` : clé expirée, lancer un nouveau service et reprendre au `git clone`. Spark ×100 dépasse le quota de 4 Go et n'est lancé qu'avec `BENCH_SPARK_X100=1`. Le Job `k8s/job-pipeline.yaml` est fourni mais n'a pas été exécuté (quota mémoire). 📸 Preuves d'exécution : dossier [`evidence/`](evidence/).
+**🔁 Reprise après erreur :** 
+Relancer l'étape qui a échoué (les sorties sont écrasées). Clé S3 expirée
+(InvalidAccessKeyId) : lancer un nouveau service et reprendre au git clone.
