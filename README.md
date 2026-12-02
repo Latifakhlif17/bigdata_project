@@ -51,5 +51,7 @@ bash src/run_all.sh                        # ingestion → pipeline → vérific
 | 5. Figures | `python src/05_figures.py data/gold` |
 
 **🔁 Reprise après erreur :** 
+
 Relancer l'étape qui a échoué (les sorties sont écrasées). Clé S3 expirée
 (InvalidAccessKeyId) : lancer un nouveau service et reprendre au git clone.
+Le Job k8s/job-pipeline.yaml est fourni mais n'a pas été exécuté (quota mémoire de 4 Go). Preuves d'exécution : dossier evidence/.
