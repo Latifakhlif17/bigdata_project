@@ -5,12 +5,7 @@
 
 ## 👥 Auteurs
 **KHLIF Latifa** — **HAMLILI Israa** 
-<br>Comptes GitHub : Latifa = `Latifakhlif17` et `latifa-ECE` (compte de l'école, utilisé automatiquement par Onyxia) ; Israa = `IsraaHam007`.
-
-## 🧰 Prérequis
-- Compte Onyxia (instance de l'école) et service **vscode-pyspark** : Python, Spark, identifiants S3 injectés dans les variables `AWS_*`.
-- `pip install -r requirements.txt` (duckdb, pandas, matplotlib, awscli) ; accès réseau à data.gouv.fr et GitHub.
-- La clé S3 d'un service expire en un jour environ : lancer un service neuf à chaque séance.
+<br>Comptes GitHub : Latifa = `Latifakhlif17` et `latifa-ECE` ; Israa = `IsraaHam007`.
 
 ## 📊 Jeu de données
 | | |
