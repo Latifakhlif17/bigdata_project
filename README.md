@@ -2,7 +2,6 @@
 
 ![Onyxia](https://img.shields.io/badge/Onyxia-S3%20%2B%20Kubernetes-orange) ![DuckDB](https://img.shields.io/badge/DuckDB-2.0-yellow) ![Python](https://img.shields.io/badge/Python-3-blue) ![Données](https://img.shields.io/badge/données-SNCF%20%C2%B7%20ODbL-green)
 
-`data.gouv.fr` → **S3 `raw/` (bronze)** → DuckDB → **`silver/`** (nettoyé) → **`gold/`** (classement) → vérification pandas + tableur
 
 ## 👥 Auteurs
 **KHLIF Latifa** — **HAMLILI Israa** · APP, groupe 02
